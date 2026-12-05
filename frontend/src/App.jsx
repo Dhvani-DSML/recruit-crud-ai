@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { api, setToken, getToken } from './api'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { setToken } from './api'
 import Login from './components/Login'
 import Candidates from './components/Candidates'
 import Jobs from './components/Jobs'
@@ -20,31 +20,25 @@ export default function App() {
   const [postingJob, setPostingJob] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0) // bump to make pages reload their data
 
-  // If a token is saved from last time, fetch who we are.
-  useEffect(() => {
-    if (getToken()) api('me/').then(setUser).catch(() => setToken(null))
-  }, [])
-
   function logout() {
-    toast('Logged out. See you soon 👋', 'info')
+    toast('Logged out', 'info')
     setToken(null)
     setUser(null)
   }
 
-  if (!user) return <><Backdrop /><Login onLogin={setUser} /><Toasts /></>
+  if (!user) return <><Login onLogin={setUser} /><Toasts /></>
 
   // `can` mirrors the server's role check, only to hide buttons. The server still enforces it.
   const can = (permission) => user.permissions.includes(permission)
 
   return (
     <div className="app">
-      <Backdrop />
       <header className="topbar">
-        <div className="brand"><span className="logo">R</span> Recruit</div>
+        <div className="brand"><span className="logo">r.</span> Recruit</div>
         <NavPills page={page} onChange={setPage} />
         <div className="topbar-right">
           {can('manage_jobs') && (
-            <button className="primary glow" onClick={() => setPostingJob(true)}>
+            <button className="primary" onClick={() => setPostingJob(true)}>
               <Icon name="plus" size={16} /> Post a job
             </button>
           )}
@@ -95,14 +89,5 @@ function NavPills({ page, onChange }) {
         </button>
       ))}
     </nav>
-  )
-}
-
-// Soft, slowly drifting colour blobs behind everything.
-function Backdrop() {
-  return (
-    <div className="backdrop" aria-hidden="true">
-      <span className="blob b1" /><span className="blob b2" /><span className="blob b3" />
-    </div>
   )
 }

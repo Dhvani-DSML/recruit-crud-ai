@@ -2,13 +2,17 @@
 
 export const STAGES = ['applied', 'screening', 'interview', 'offer', 'hired', 'rejected']
 
+// The login token lives only in memory, so opening or reloading the app always
+// starts at the login screen (nothing is left behind in the browser).
+let token = null
+localStorage.removeItem('token') // clean up tokens saved by older versions
+
 export function getToken() {
-  return localStorage.getItem('token')
+  return token
 }
 
-export function setToken(token) {
-  if (token) localStorage.setItem('token', token)
-  else localStorage.removeItem('token')
+export function setToken(value) {
+  token = value || null
 }
 
 export async function api(path, { method = 'GET', body, formData } = {}) {
