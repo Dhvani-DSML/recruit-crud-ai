@@ -48,7 +48,8 @@ def search_documents(query, limit=3):
         for heading, text in split_sections(doc):
             section_words = words(heading + " " + text)
             matched = query_words & set(section_words)
-            if not matched:
+            # Need at least 2 matching words (or 1 for a one-word query) to count as relevant.
+            if len(matched) < min(2, len(query_words)):
                 continue
             # Rank by distinct words matched, then by how often they appear.
             score = (len(matched), sum(section_words.count(w) for w in matched))
