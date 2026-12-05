@@ -218,6 +218,8 @@ The React app hides buttons a role can't use, but that is only for convenience; 
 - **SQLite**: zero setup for a reviewer. Swapping to Postgres is a settings change.
 - **Token auth + Django groups as roles**: the simplest real auth that a React app can use.
   A role is just the name of the group a user is in.
+- **"Post a job" button** (recruiters only, enforced by the server too) opens a form with title,
+  department, location and description; jobs are shown as cards with their candidate counts.
 - **Board and table views**: the board shows the pipeline at a glance and lets hiring managers drag
   candidates between stages (same `/move/` endpoint, same permission check).
 - **Stage changes have their own endpoint** (`POST /candidates/{id}/move/`) instead of a normal
