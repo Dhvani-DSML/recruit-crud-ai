@@ -73,10 +73,14 @@ TITLE_ABBREVIATIONS = {"sr": "senior", "sr.": "senior", "jr": "junior", "jr.": "
                        "dev": "developer", "eng": "engineer", "engg": "engineer"}
 
 
+# Words that should keep their usual capitalisation instead of Title Case.
+SPECIAL_CASE_WORDS = {"qa": "QA", "devops": "DevOps", "ui": "UI", "ux": "UX", "ml": "ML", "ai": "AI"}
+
+
 def clean_job_title(value):
     words = collapse_spaces(value).lower().split()
     words = [TITLE_ABBREVIATIONS.get(w, w) for w in words]
-    return " ".join(words).title()
+    return " ".join(SPECIAL_CASE_WORDS.get(w, w.capitalize()) for w in words)
 
 
 # Rule 7: stages: map the many spellings to our pipeline stages.
