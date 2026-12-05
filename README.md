@@ -1,28 +1,35 @@
-# Recruit: a small candidate tracker with an AI assistant
+# Recruit: a candidate tracker with an AI assistant
 
-Recruiters often track candidates in messy spreadsheets. This app is the smallest
-working product that fixes that:
+Recruiters often run hiring from messy spreadsheets. Recruit is a small, working product that
+replaces one: a jobs and candidates app, a cleaned-up import of a messy CSV, and an assistant that
+answers questions from live data and a policy document, but never changes anything without the
+user's approval.
 
-1. **CRUD app**: jobs and candidates; create, view, edit, delete, and move candidates through
-   hiring stages. A deliberately messy CSV is cleaned on purpose, with written rules.
-2. **AI assistant**: answers questions like *"who can join soon?"* from **live data** (tool calls
-   into the database) and from an **uploaded policy document** (simple search). It names its
-   sources and says *"I don't know"* when it can't find an answer.
-3. **Safe actions**: the assistant can *propose* a stage change or a note. Nothing changes until
-   the user clicks **Approve**, and the **server** checks the user's role before applying it.
+| Login | Candidates board |
+|---|---|
+| ![Login](docs/login.png) | ![Candidates board](docs/candidates.png) |
+| **Assistant (sources + proposed change)** | **Jobs** |
+| ![Assistant](docs/assistant.png) | ![Jobs](docs/jobs.png) |
 
-Stack: **Django + Django REST Framework + SQLite** for the API, **React (Vite)** for the UI,
-and any OpenAI-compatible LLM API (**Groq** by default, or **OpenAI**) for the assistant.
+## The task, and where each part lives
 
-![Candidates board](docs/candidates.png)
+| Requirement | What I built | Where |
+|---|---|---|
+| CRUD app | Jobs and candidates: create, view, edit, delete, move through stages (board drag-and-drop or table). Every stage move is logged. | `backend/recruiting/`, `frontend/src/components/` |
+| Messy data | A deliberately messy 74-row CSV cleaned by 14 written rules, each a small tested function. Import shows a report. | `sample_data/candidates_messy.csv`, `backend/recruiting/cleaning.py`, [rules below](#cleaning-the-messy-csv) |
+| AI chatbot | Answers from the live database through tool calls and from an uploaded policy document. Cites sources, says "I don't know" when it can't find an answer. | `backend/assistant/` |
+| Safe actions | The assistant only *proposes* a stage change or note. The user clicks Approve, and the server re-checks the role before applying it. | `backend/assistant/views.py`, `backend/recruiting/roles.py` |
+| Roles | recruiter, hiring manager, viewer. One permission table used by the API, the assistant and the approve step. | `backend/recruiting/roles.py` |
+| Tests | 50 backend tests (cleaning, import, API permissions, assistant tools, chat loop, approve/reject). Run in GitHub Actions on every push. | `backend/*/tests/`, `.github/workflows/` |
 
-![Assistant](docs/assistant.png)
+**Stack:** Django + Django REST Framework + SQLite, React (Vite), and any OpenAI-compatible LLM API
+(Groq by default, OpenAI also works).
 
 ---
 
 ## Run it locally
 
-You need Python 3.12+ and Node 20+.
+You need **Python 3.12+** and **Node 20+**.
 
 ### 1. Backend (Django API on port 8000)
 
@@ -33,7 +40,7 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 cp .env.example .env               # Windows: copy .env.example .env
-# then open .env and paste your LLM key (free Groq key: https://console.groq.com/keys)
+# open .env and paste your LLM key (free Groq key: https://console.groq.com/keys)
 
 python manage.py migrate
 python manage.py seed_demo         # demo users + messy CSV import + hiring policy
@@ -52,15 +59,26 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Vite forwards `/api` calls to Django, so there is no CORS setup.
+Open http://localhost:5173. The app always opens on the login screen. Vite forwards `/api` calls to
+Django, so there is no CORS setup.
 
 ### 3. Log in with a demo user
 
-| Username    | Password       | Role             | Can do                                         |
-|-------------|----------------|------------------|------------------------------------------------|
-| `recruiter` | `recruiter123` | recruiter        | everything: jobs, candidates, CSV import, policy upload |
-| `manager`   | `manager123`   | hiring_manager   | read, move stages, add notes                   |
-| `viewer`    | `viewer123`    | viewer           | read only                                      |
+| Username    | Password       | Role           | Can do |
+|-------------|----------------|----------------|--------|
+| `recruiter` | `recruiter123` | recruiter      | everything: jobs, candidates, CSV import, policy upload |
+| `manager`   | `manager123`   | hiring manager | read, move stages, add notes |
+| `viewer`    | `viewer123`    | viewer         | read only |
+
+### A two-minute tour
+
+1. Log in as **recruiter**. The board shows 65 candidates across 8 jobs; the banner lists who can join within two weeks.
+2. Drag a card to another column, then open the candidate to see the logged move.
+3. Open **Assistant** and ask *"Who can join soon?"*. The answer lists candidates with their sources.
+4. Ask *"What does the policy say about notice periods over 60 days?"*. The answer cites the policy section.
+5. Ask *"What is the office dress code?"*. It says it doesn't know.
+6. Ask *"Move Rahul Verma to interview"*. There are two Rahul Vermas, so it asks which one. Pick one, then **Approve** the proposal.
+7. Log in as **viewer** and ask it to move someone: it refuses, and the server would refuse too.
 
 ### Run the tests
 
@@ -69,9 +87,7 @@ cd backend
 python manage.py test
 ```
 
-47 tests cover the cleaning rules, the importer, API permissions per role, the assistant's
-tools, the chat loop and the approve/reject flow. The LLM is replaced by a scripted fake in tests,
-so they need no API key and always give the same result. GitHub Actions runs them on every push.
+The LLM is replaced by a scripted fake in tests, so they need no API key and always give the same result.
 
 ### LLM settings (`backend/.env`)
 
@@ -229,6 +245,10 @@ The React app hides buttons a role can't use, but that is only for convenience; 
 - **Stateless chat**: the browser sends the conversation each time; the server stores nothing but proposals.
 - **Fake LLM in tests**: tests check *our* logic (tool routing, sources, permissions) without
   cost or flakiness. Model quality is checked by hand.
+
+- **Calm, light UI**: a cream and coffee palette with Bricolage Grotesque and Figtree, a top bar instead of
+  a sidebar, and small motion (toasts, a celebration when someone is hired) so the app is pleasant to use every day.
+- **Login on every visit**: the session token is kept in memory only, so a refresh or a new tab starts at the login screen.
 
 ## What I'd add next
 
