@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
+import { Icon, StageBadge } from './ui'
 
 const EXAMPLES = [
   'Who can join soon?',
@@ -13,6 +14,10 @@ export default function Assistant({ can }) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const bottom = useRef(null)
+
+  // Keep the newest message in view.
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages, busy])
 
   async function send(text) {
     if (!text.trim() || busy) return
@@ -46,40 +51,61 @@ export default function Assistant({ can }) {
   }
 
   return (
-    <section className="assistant">
-      <div className="chat card">
-        {messages.length === 0 && (
-          <div className="muted">
-            <p>Ask about candidates, jobs or the hiring policy. Answers come from live data and uploaded documents, with sources.</p>
-            {EXAMPLES.map((q) => <button key={q} className="example" onClick={() => send(q)}>{q}</button>)}
+    <section className="assistant-page">
+      <div className="chat-panel">
+        <div className="chat-header">
+          <span className="ai-mark"><Icon name="sparkles" /></span>
+          <div>
+            <h2>Recruiting assistant</h2>
+            <p className="muted small">Answers from live candidate data and your policy documents, with sources. Changes need your approval.</p>
           </div>
-        )}
-        {messages.map((m, i) => (
-          <div key={i} className={`msg ${m.role}`}>
-            <div className="bubble">{m.content}</div>
-            {m.sources?.length > 0 && (
-              <div className="sources">Sources: {m.sources.map((s) => <span key={s} className="source">{s}</span>)}</div>
-            )}
-            {m.proposals?.map((p) => (
-              <div key={p.id} className="proposal">
-                <span>Proposed change: <b>{p.summary}</b></span>
-                {p.status === 'pending' ? (
-                  <span className="row">
-                    <button onClick={() => decide(p, 'approve')}>Approve</button>
-                    <button className="secondary" onClick={() => decide(p, 'reject')}>Reject</button>
-                  </span>
-                ) : <span className={`stage ${p.status}`}>{p.status}</span>}
+        </div>
+
+        <div className="chat">
+          {messages.length === 0 && (
+            <div className="chat-empty">
+              <span className="ai-mark big"><Icon name="sparkles" size={28} /></span>
+              <h3>What would you like to know?</h3>
+              <div className="suggestions">
+                {EXAMPLES.map((q) => <button key={q} className="suggestion" onClick={() => send(q)}>{q}</button>)}
               </div>
-            ))}
-          </div>
-        ))}
-        {busy && <div className="msg assistant"><div className="bubble muted">Thinking...</div></div>}
+            </div>
+          )}
+          {messages.map((m, i) => (
+            <div key={i} className={`msg ${m.role}`}>
+              <div className="bubble">{m.content}</div>
+              {m.sources?.length > 0 && (
+                <div className="sources">
+                  <span className="muted">Sources</span>
+                  {m.sources.map((s) => <span key={s} className="source"><Icon name="file" size={12} /> {s}</span>)}
+                </div>
+              )}
+              {m.proposals?.map((p) => (
+                <div key={p.id} className={`proposal ${p.status}`}>
+                  <div>
+                    <div className="muted small">Proposed change</div>
+                    <b>{p.summary}</b>
+                  </div>
+                  {p.status === 'pending' ? (
+                    <div className="row">
+                      <button className="primary" onClick={() => decide(p, 'approve')}><Icon name="check" size={16} /> Approve</button>
+                      <button onClick={() => decide(p, 'reject')}>Reject</button>
+                    </div>
+                  ) : <StageBadge stage={p.status} />}
+                </div>
+              ))}
+            </div>
+          ))}
+          {busy && <div className="msg assistant"><div className="bubble typing"><span /><span /><span /></div></div>}
+          <div ref={bottom} />
+        </div>
+
+        {error && <p className="error banner">{error}</p>}
+        <form className="composer" onSubmit={(e) => { e.preventDefault(); send(input) }}>
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about candidates, jobs or policy..." />
+          <button type="submit" className="primary" disabled={busy || !input.trim()}><Icon name="send" size={16} /></button>
+        </form>
       </div>
-      {error && <p className="error">{error}</p>}
-      <form className="row" onSubmit={(e) => { e.preventDefault(); send(input) }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask a question..." />
-        <button type="submit" disabled={busy}>Send</button>
-      </form>
       <PolicyDocuments can={can} />
     </section>
   )
@@ -109,21 +135,27 @@ function PolicyDocuments({ can }) {
   }
 
   return (
-    <div className="docs">
-      <h3>Policy documents the assistant can search</h3>
-      <ul>
+    <aside className="docs-panel">
+      <h3>Knowledge</h3>
+      <p className="muted small">Documents the assistant can search and cite.</p>
+      <ul className="doc-list">
         {docs.map((d) => (
-          <li key={d.id}>{d.title} <span className="muted small">({d.characters} characters)</span>
-            {can('upload_policy') && <button className="link danger" onClick={() => remove(d)}>Remove</button>}</li>
+          <li key={d.id}>
+            <span className="doc-icon"><Icon name="file" size={16} /></span>
+            <span className="doc-meta"><b>{d.title}</b><span className="muted small">{d.characters.toLocaleString()} characters</span></span>
+            {can('upload_policy') && (
+              <button className="icon-button" title="Remove" onClick={() => remove(d)}><Icon name="x" size={16} /></button>
+            )}
+          </li>
         ))}
-        {docs.length === 0 && <li className="muted">None uploaded.</li>}
+        {docs.length === 0 && <li className="muted small">None uploaded.</li>}
       </ul>
       {can('upload_policy') && (
-        <label className="button secondary">Upload .txt / .md
+        <label className="button wide"><Icon name="upload" size={16} /> Upload .txt / .md
           <input type="file" accept=".txt,.md" hidden onChange={upload} />
         </label>
       )}
       {error && <p className="error">{error}</p>}
-    </div>
+    </aside>
   )
 }
