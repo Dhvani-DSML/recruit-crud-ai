@@ -1,12 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import { Icon, StageBadge } from './ui'
+import { Typewriter, celebrateMove, toast } from '../fun'
+
+// Friendly labels for the tools the assistant can call.
+const STEP_LABELS = {
+  search_candidates: '🔍 Searched candidates',
+  get_candidate: '👤 Opened a candidate',
+  list_jobs: '💼 Looked at jobs',
+  search_policy: '📄 Searched policy documents',
+  propose_stage_change: '✋ Proposed a stage change',
+  propose_note: '✋ Proposed a note',
+}
+
+function describeStep(step) {
+  const args = Object.entries(step.arguments || {}).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(', ')
+  return `${STEP_LABELS[step.tool] || step.tool}${args ? ` (${args})` : ''}${step.ok ? '' : ' ⚠️'}`
+}
 
 const EXAMPLES = [
-  'Who can join soon?',
-  'How many candidates are in each stage for Backend Developer?',
-  'What does the policy say about notice periods over 60 days?',
-  'Move Kavya Reddy to offer',
+  ['⚡', 'Who can join soon?'],
+  ['📊', 'How many candidates are in each stage for Backend Developer?'],
+  ['📄', 'What does the policy say about notice periods over 60 days?'],
+  ['🤷', 'What is the office dress code?'],
+  ['✋', 'Move Kavya Reddy to offer'],
+  ['🐍', 'Who knows Python and has 3+ years of experience?'],
 ]
 
 export default function Assistant({ can }) {
@@ -30,7 +48,8 @@ export default function Assistant({ can }) {
       // The server is stateless: we send the whole (text-only) conversation each time.
       const history = next.map(({ role, content }) => ({ role, content }))
       const data = await api('assistant/chat/', { method: 'POST', body: { messages: history } })
-      setMessages([...next, { role: 'assistant', content: data.reply, sources: data.sources, proposals: data.proposals }])
+      setMessages([...next, { role: 'assistant', content: data.reply, sources: data.sources,
+        proposals: data.proposals, steps: data.steps, fresh: true }])
     } catch (err) {
       setError(err.message)
     } finally {
@@ -45,6 +64,9 @@ export default function Assistant({ can }) {
       setMessages((msgs) => msgs.map((m) => ({
         ...m, proposals: m.proposals?.map((p) => (p.id === updated.id ? updated : p)),
       })))
+      if (verb === 'reject') toast('Rejected. Nothing was changed.', 'info')
+      else if (updated.action_type === 'change_stage') celebrateMove(updated.summary.split(' from ')[0].replace('Move ', ''), updated.summary.split(' to ').pop())
+      else toast('Approved and saved ✅')
     } catch (err) {
       setError(err.message)
     }
@@ -67,13 +89,21 @@ export default function Assistant({ can }) {
               <span className="ai-mark big"><Icon name="sparkles" size={28} /></span>
               <h3>What would you like to know?</h3>
               <div className="suggestions">
-                {EXAMPLES.map((q) => <button key={q} className="suggestion" onClick={() => send(q)}>{q}</button>)}
+                {EXAMPLES.map(([emoji, q]) => (
+                  <button key={q} className="suggestion" onClick={() => send(q)}><span className="emoji">{emoji}</span> {q}</button>
+                ))}
               </div>
             </div>
           )}
           {messages.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
-              <div className="bubble">{m.content}</div>
+              {m.steps?.length > 0 && (
+                <div className="steps">{m.steps.map((s, j) => <span key={j} className="step">{describeStep(s)}</span>)}</div>
+              )}
+              <div className={`bubble ${m.role === 'assistant' && m.content.startsWith("I don't know") ? 'unknown' : ''}`}>
+                {m.role === 'assistant' && m.content.startsWith("I don't know") && <span className="shrug">🤷 </span>}
+                {m.fresh ? <Typewriter text={m.content} /> : m.content}
+              </div>
               {m.sources?.length > 0 && (
                 <div className="sources">
                   <span className="muted">Sources</span>
@@ -96,7 +126,12 @@ export default function Assistant({ can }) {
               ))}
             </div>
           ))}
-          {busy && <div className="msg assistant"><div className="bubble typing"><span /><span /><span /></div></div>}
+          {busy && (
+            <div className="msg assistant">
+              <div className="thinking muted small">Checking live data and documents...</div>
+              <div className="bubble typing"><span /><span /><span /></div>
+            </div>
+          )}
           <div ref={bottom} />
         </div>
 
