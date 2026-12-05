@@ -7,6 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from . import services
+from .importer import import_candidates_csv
 from .models import Candidate, Job
 from .permissions import role_permission
 from .roles import ROLE_PERMISSIONS, get_role
@@ -85,3 +86,14 @@ def pipeline(request):
     """Candidate count per stage, in pipeline order."""
     counts = dict(Candidate.objects.values_list("stage").annotate(n=Count("id")))
     return Response([{"stage": s, "count": counts.get(s, 0)} for s in Candidate.STAGES])
+
+
+@api_view(["POST"])
+@permission_classes([role_permission("import_csv")])
+def import_csv(request):
+    """Upload a messy CSV (multipart field "file"); returns the cleaning report."""
+    upload = request.FILES.get("file")
+    if not upload:
+        return Response({"detail": "Attach a CSV file as 'file'."}, status=status.HTTP_400_BAD_REQUEST)
+    text = upload.read().decode("utf-8-sig", errors="replace")
+    return Response(import_candidates_csv(text))

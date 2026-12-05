@@ -11,5 +11,6 @@ urlpatterns = [
     path("login/", views.login),
     path("me/", views.me),
     path("pipeline/", views.pipeline),
+    path("import-csv/", views.import_csv),
     path("", include(router.urls)),
 ]
