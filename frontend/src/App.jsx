@@ -4,12 +4,17 @@ import Login from './components/Login'
 import Candidates from './components/Candidates'
 import Jobs from './components/Jobs'
 import Assistant from './components/Assistant'
+import { Avatar, Icon } from './components/ui'
 
-const TABS = ['Candidates', 'Jobs', 'Assistant']
+const PAGES = [
+  { name: 'Candidates', icon: 'users' },
+  { name: 'Jobs', icon: 'briefcase' },
+  { name: 'Assistant', icon: 'sparkles' },
+]
 
 export default function App() {
   const [user, setUser] = useState(null)
-  const [tab, setTab] = useState('Candidates')
+  const [page, setPage] = useState('Candidates')
 
   // If a token is saved from last time, fetch who we are.
   useEffect(() => {
@@ -27,25 +32,29 @@ export default function App() {
   const can = (permission) => user.permissions.includes(permission)
 
   return (
-    <div className="app">
-      <header>
-        <h1>Recruit</h1>
+    <div className="shell">
+      <aside className="sidebar">
+        <div className="brand"><span className="logo">R</span> Recruit</div>
         <nav>
-          {TABS.map((t) => (
-            <button key={t} className={t === tab ? 'tab active' : 'tab'} onClick={() => setTab(t)}>
-              {t}
+          {PAGES.map((p) => (
+            <button key={p.name} className={`nav-item ${p.name === page ? 'active' : ''}`} onClick={() => setPage(p.name)}>
+              <Icon name={p.icon} /> {p.name}
             </button>
           ))}
         </nav>
-        <div className="who">
-          {user.username} <span className="badge">{user.role}</span>
-          <button className="link" onClick={logout}>Log out</button>
+        <div className="user-card">
+          <Avatar name={user.username} size={36} />
+          <div>
+            <div className="user-name">{user.username}</div>
+            <div className="user-role">{user.role.replace('_', ' ')}</div>
+          </div>
+          <button className="icon-button" title="Log out" onClick={logout}><Icon name="logout" /></button>
         </div>
-      </header>
-      <main>
-        {tab === 'Candidates' && <Candidates can={can} />}
-        {tab === 'Jobs' && <Jobs can={can} />}
-        {tab === 'Assistant' && <Assistant can={can} />}
+      </aside>
+      <main className="content">
+        {page === 'Candidates' && <Candidates can={can} />}
+        {page === 'Jobs' && <Jobs can={can} />}
+        {page === 'Assistant' && <Assistant can={can} />}
       </main>
     </div>
   )

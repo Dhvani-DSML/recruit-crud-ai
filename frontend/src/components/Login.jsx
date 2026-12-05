@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { api, setToken } from '../api'
+import { Avatar } from './ui'
 
 const DEMO_USERS = [
-  ['recruiter', 'full access'],
-  ['manager', 'move stages, add notes'],
-  ['viewer', 'read only'],
+  ['recruiter', 'Full access'],
+  ['manager', 'Move stages, add notes'],
+  ['viewer', 'Read only'],
 ]
 
 export default function Login({ onLogin }) {
@@ -25,23 +26,32 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="login">
-      <form onSubmit={submit} className="card">
-        <h1>Recruit</h1>
-        <p className="muted">Candidate tracker with an AI assistant</p>
-        <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} /></label>
-        <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-        {error && <p className="error">{error}</p>}
-        <button type="submit">Log in</button>
-        <div className="muted small">
-          Demo users (password = username + "123"):
-          {DEMO_USERS.map(([name, desc]) => (
-            <button type="button" key={name} className="link"
-              onClick={() => { setUsername(name); setPassword(name + '123') }}>
-              {name} <span>({desc})</span>
-            </button>
-          ))}
-        </div>
-      </form>
+      <div className="login-hero">
+        <div className="brand light"><span className="logo">R</span> Recruit</div>
+        <h1>Hiring, without the messy spreadsheet.</h1>
+        <p>Track jobs and candidates through every stage, and ask an assistant that answers from live data,
+          cites its sources, and never changes anything without your yes.</p>
+      </div>
+      <div className="login-form-wrap">
+        <form onSubmit={submit} className="login-form">
+          <h2>Welcome back</h2>
+          <p className="muted">Log in to continue</p>
+          <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} /></label>
+          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          {error && <p className="error">{error}</p>}
+          <button type="submit" className="primary wide">Log in</button>
+          <div className="demo-users">
+            <span className="muted small">Demo accounts (password = username + "123")</span>
+            {DEMO_USERS.map(([name, desc]) => (
+              <button type="button" key={name} className={`demo-user ${username === name ? 'selected' : ''}`}
+                onClick={() => { setUsername(name); setPassword(name + '123') }}>
+                <Avatar name={name} size={28} />
+                <span><b>{name}</b><span className="muted small">{desc}</span></span>
+              </button>
+            ))}
+          </div>
+        </form>
+      </div>
     </div>
   )
 }
