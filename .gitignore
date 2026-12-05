@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+backend/media/
+
+# Secrets: never commit real keys
+.env
+
+# Node
+node_modules/
+frontend/dist/
