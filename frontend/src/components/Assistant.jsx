@@ -48,7 +48,8 @@ export default function Assistant({ can }) {
       // The server is stateless: we send the whole (text-only) conversation each time.
       const history = next.map(({ role, content }) => ({ role, content }))
       const data = await api('assistant/chat/', { method: 'POST', body: { messages: history } })
-      setMessages([...next, { role: 'assistant', content: data.reply, sources: data.sources,
+      // Strip markdown bold markers in case the model uses them anyway.
+      setMessages([...next, { role: 'assistant', content: data.reply.replace(/\*\*/g, ''), sources: data.sources,
         proposals: data.proposals, steps: data.steps, fresh: true }])
     } catch (err) {
       setError(err.message)

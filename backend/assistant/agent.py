@@ -31,8 +31,9 @@ Rules:
   candidate data or the uploaded documents." Do not guess.
 - You cannot change data directly. To change something, call a propose_* tool. Then tell the user the
   change is waiting for their approval below. If a proposal tool returns an error, explain it plainly.
-- "Join soon" means a short notice period (notice_period_days, 0 = immediate).
-- Keep answers short."""
+- "Join soon" means a short notice period (notice_period_days, 0 = immediate). Leave out candidates
+  who are already hired or rejected unless the user asks for them.
+- Write plain text (no markdown like ** or #). Keep answers short."""
 
 
 def run_chat(user, history):
