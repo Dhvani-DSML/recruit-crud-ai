@@ -157,9 +157,12 @@ and listed as a warning in the import report.
 Re-importing is safe: existing candidates are updated with new non-empty values, but their
 **stage is never changed by an import**, because stage moves happen in the app where they are logged.
 
-Result for the sample file: 72 rows read, 63 candidates created across 8 jobs, 5 duplicates merged,
+Result for the sample file: 74 rows read, 65 candidates created across 8 jobs, 5 duplicates merged,
 4 rows skipped (2 blank, 2 test data), and a handful of warnings (broken emails, a 9-digit phone,
 "on hold" stages) that are listed in the import report rather than guessed.
+The file also has two pairs of **different people with the same name** (two Priya Sharmas, two Rahul
+Vermas). They stay separate because their emails differ, and if you ask the assistant to move
+"Rahul Verma" it lists both and asks which one you mean.
 
 ---
 

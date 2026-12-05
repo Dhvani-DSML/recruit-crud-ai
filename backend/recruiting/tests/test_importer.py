@@ -12,9 +12,9 @@ class ImporterTests(TestCase):
     def test_sample_file_imports_cleanly(self):
         report = import_candidates_csv(SAMPLE.read_text(encoding="utf-8"))
 
-        self.assertEqual(report["rows_read"], 72)
+        self.assertEqual(report["rows_read"], 74)
         self.assertEqual(report["duplicates_merged"], 5)
-        self.assertEqual(report["created"], 63)
+        self.assertEqual(report["created"], 65)
         self.assertEqual(len(report["skipped"]), 4)
         reasons = [s["reason"] for s in report["skipped"]]
         self.assertIn("empty row", reasons)
@@ -27,6 +27,10 @@ class ImporterTests(TestCase):
         priya = Candidate.objects.get(email="priya.sharma@gmail.com")
         self.assertEqual(priya.skills, "Python, Django, SQL, AWS")
         self.assertEqual(priya.phone, "9876543210")
+
+        # Same name, different email = different people (rows 74 and 75).
+        self.assertEqual(Candidate.objects.filter(name="Priya Sharma").count(), 2)
+        self.assertEqual(Candidate.objects.filter(name="Rahul Verma").count(), 2)
 
         # Unknown stage kept in notes.
         rohan = Candidate.objects.get(name="Rohan Das")
@@ -43,7 +47,7 @@ class ImporterTests(TestCase):
         report = import_candidates_csv(text)
 
         self.assertEqual(report["created"], 0)
-        self.assertEqual(report["updated"], 63)
+        self.assertEqual(report["updated"], 65)
         priya.refresh_from_db()
         self.assertEqual(priya.stage, "offer")
 
