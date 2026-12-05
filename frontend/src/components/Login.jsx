@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, setToken } from '../api'
-import { Avatar } from './ui'
+import { Avatar, Icon } from './ui'
 import { toast } from '../fun'
 
 const DEMO_USERS = [
@@ -13,6 +13,7 @@ export default function Login({ onLogin }) {
   const [username, setUsername] = useState('recruiter')
   const [password, setPassword] = useState('recruiter123')
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
@@ -45,7 +46,15 @@ export default function Login({ onLogin }) {
           <h2>Welcome back</h2>
           <p className="muted">Log in to continue</p>
           <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} /></label>
-          <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          <label>Password
+            <div className="password-field">
+              <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} />
+              <button type="button" className="icon-button eye" onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'} title={showPassword ? 'Hide password' : 'Show password'}>
+                <Icon name={showPassword ? 'eyeOff' : 'eye'} size={18} />
+              </button>
+            </div>
+          </label>
           {error && <p className="error">{error}</p>}
           <button type="submit" className="primary wide">Log in</button>
           <p className="muted small hint">Tip: each role sees different buttons, and the server enforces it too.</p>

@@ -277,3 +277,8 @@ dd { margin: 0; font-weight: 500; }
 .step { font-size: .72rem; background: #f3f4f6; border: 1px solid var(--border); color: var(--muted); padding: .15rem .5rem; border-radius: 999px; animation: pop-in .2s ease-out backwards; }
 .bubble.unknown { background: #fffbeb; border-color: #fde68a; }
 .thinking { animation: blink 1.2s infinite; }
+
+/* Password field with show/hide eye button */
+.password-field { position: relative; display: flex; }
+.password-field input { flex: 1; padding-right: 2.6rem; }
+.password-field .eye { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); }
