@@ -140,3 +140,33 @@ class DocumentUploadTests(TestCase):
         self.assertEqual(upload(recruiter, "leave_policy.pdf").status_code, 400)
         self.assertEqual(upload(recruiter, "leave_policy.md").status_code, 201)
         self.assertEqual(PolicyDocument.objects.get().title, "Leave Policy")
+
+
+class FakeResponse:
+    def __init__(self, status, body=None, headers=None):
+        self.status_code, self._body, self.headers, self.text = status, body or {}, headers or {}, "error details org_123"
+
+    def json(self):
+        return self._body
+
+
+@override_settings(LLM_API_KEY="test-key", LLM_PROVIDER="groq")
+class RateLimitTests(TestCase):
+    @patch("assistant.llm.time.sleep")
+    @patch("assistant.llm.requests.post")
+    def test_retries_once_after_rate_limit(self, fake_post, fake_sleep):
+        from assistant import llm
+        ok = FakeResponse(200, {"choices": [{"message": {"role": "assistant", "content": "hi"}}]})
+        fake_post.side_effect = [FakeResponse(429, headers={"retry-after": "1"}), ok]
+        self.assertEqual(llm.chat_completion([], [])["content"], "hi")
+        fake_sleep.assert_called_once_with(1.0)
+
+    @patch("assistant.llm.time.sleep")
+    @patch("assistant.llm.requests.post")
+    def test_friendly_error_hides_provider_details(self, fake_post, fake_sleep):
+        from assistant import llm
+        fake_post.return_value = FakeResponse(429)
+        with self.assertRaises(llm.LLMError) as ctx:
+            llm.chat_completion([], [])
+        self.assertIn("rate limit", str(ctx.exception))
+        self.assertNotIn("org_123", str(ctx.exception))
