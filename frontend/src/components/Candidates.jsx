@@ -6,7 +6,7 @@ import ImportCsv from './ImportCsv'
 import { Avatar, Icon, StageBadge, noticeLabel } from './ui'
 import { CountUp, celebrateMove, greeting, toast } from '../fun'
 
-export default function Candidates({ can, user, goTo }) {
+export default function Candidates({ can, user, goTo, refreshKey }) {
   const [candidates, setCandidates] = useState([])
   const [jobs, setJobs] = useState([])
   const [pipeline, setPipeline] = useState([])
@@ -28,7 +28,7 @@ export default function Candidates({ can, user, goTo }) {
     }
   }
 
-  useEffect(() => { load() }, [filters])
+  useEffect(() => { load() }, [filters, refreshKey])
 
   async function move(candidate, stage) {
     if (candidate.stage === stage) return
@@ -164,8 +164,8 @@ function Board({ candidates, can, onMove, onOpen }) {
             <div className="column-header">
               <span className={`dot stage-${stage}`} /> {stage} <span className="count">{inStage.length}</span>
             </div>
-            {inStage.map((c) => (
-              <div key={c.id} className="kcard" draggable={canMove}
+            {inStage.map((c, idx) => (
+              <div key={c.id} className="kcard" draggable={canMove} style={{ animationDelay: `${Math.min(idx, 10) * 40}ms` }}
                 onDragStart={(e) => e.dataTransfer.setData('text/plain', String(c.id))}
                 onClick={() => onOpen(c.id)}>
                 <div className="kcard-top">
