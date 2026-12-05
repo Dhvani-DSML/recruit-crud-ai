@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { Icon } from './ui'
+import { toast } from '../fun'
 
 // Upload a messy CSV; the server cleans it and returns a report of what it did.
 export default function ImportCsv({ onDone }) {
@@ -13,7 +14,9 @@ export default function ImportCsv({ onDone }) {
     const formData = new FormData()
     formData.append('file', file)
     try {
-      setReport(await api('import-csv/', { method: 'POST', formData }))
+      const result = await api('import-csv/', { method: 'POST', formData })
+      setReport(result)
+      toast(`🧹 Cleaned ${result.rows_read} rows: ${result.created} new, ${result.duplicates_merged} duplicates merged`)
       onDone()
     } catch (err) {
       setError(err.message)

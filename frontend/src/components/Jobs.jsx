@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Icon, StageBadge } from './ui'
+import { toast } from '../fun'
 
 const EMPTY = { title: '', department: '', location: '', status: 'open' }
 
@@ -18,6 +19,7 @@ export default function Jobs({ can }) {
     setError('')
     try {
       await api(editingId ? `jobs/${editingId}/` : 'jobs/', { method: editingId ? 'PUT' : 'POST', body: form })
+      toast(editingId ? 'Job updated' : `New job "${form.title}" created 💼`)
       setForm(EMPTY)
       setEditingId(null)
       load()

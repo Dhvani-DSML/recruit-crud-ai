@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Avatar, Icon, StageBadge, noticeLabel } from './ui'
+import { toast } from '../fun'
 
 export default function CandidateDetail({ id, can, onClose }) {
   const [candidate, setCandidate] = useState(null)
@@ -21,6 +22,7 @@ export default function CandidateDetail({ id, can, onClose }) {
     try {
       await api(`candidates/${id}/note/`, { method: 'POST', body: { text: note } })
       setNote('')
+      toast('Note added 📝')
       load()
     } catch (err) {
       setError(err.message)

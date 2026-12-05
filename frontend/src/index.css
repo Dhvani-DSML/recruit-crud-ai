@@ -119,7 +119,7 @@ button.ghost.danger:hover { background: #fef2f2; }
 
 /* Kanban board */
 .board { display: grid; grid-template-columns: repeat(6, minmax(165px, 1fr)); gap: .8rem; overflow-x: auto; padding-bottom: .5rem; }
-.column { background: #eceef4; border-radius: var(--radius); padding: .6rem; min-height: 300px; display: flex; flex-direction: column; gap: .5rem; transition: background .15s, outline-color .15s; outline: 2px dashed transparent; }
+.column { background: #eceef4; border-radius: var(--radius); padding: .6rem; min-height: 300px; max-height: 75vh; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; transition: background .15s, outline-color .15s; outline: 2px dashed transparent; }
 .column.drag-over { background: var(--primary-soft); outline-color: var(--primary); }
 .column-header { display: flex; align-items: center; gap: .45rem; font-weight: 600; text-transform: capitalize; padding: .2rem .3rem .4rem; }
 .column-header .count { margin-left: auto; background: var(--surface); border-radius: 999px; padding: 0 .5rem; font-size: .75rem; color: var(--muted); }
@@ -232,3 +232,48 @@ dd { margin: 0; font-weight: 500; }
   .login { grid-template-columns: 1fr; }
   .login-hero { display: none; }
 }
+
+/* ---------- Playful touches ---------- */
+.eyebrow { color: var(--primary); font-weight: 600; font-size: .85rem; margin-bottom: .15rem; }
+.hint { margin-top: .6rem; }
+.hero-points { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .7rem; }
+.hero-points li { display: flex; align-items: center; gap: .7rem; color: #e5e7eb; }
+.hero-points span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, .1); }
+
+/* Toasts */
+.toasts { position: fixed; right: 1.4rem; bottom: 1.4rem; display: flex; flex-direction: column; gap: .5rem; z-index: 50; }
+.toast { background: #111827; color: #fff; padding: .75rem 1.1rem; border-radius: 10px; box-shadow: var(--shadow-lg); border-left: 4px solid #10b981; animation: toast-in .25s ease-out; max-width: 360px; }
+.toast.info { border-left-color: #6366f1; }
+.toast.error { border-left-color: var(--danger); }
+@keyframes toast-in { from { transform: translateY(12px); opacity: 0; } }
+
+/* Confetti */
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.confetti span { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation-name: fall; animation-timing-function: cubic-bezier(.3, .6, .5, 1); animation-fill-mode: forwards; }
+@keyframes fall { to { top: 105vh; transform: rotate(720deg) translateX(40px); } }
+
+/* "Can join soon" spotlight */
+.spotlight { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.1rem; margin-bottom: 1.1rem; border-radius: var(--radius);
+  background: linear-gradient(90deg, #eef2ff, #fdf4ff); border: 1px solid #e0e7ff; }
+.spotlight-icon { font-size: 1.5rem; animation: pulse 2s infinite; }
+@keyframes pulse { 50% { transform: scale(1.15); } }
+.spotlight-text { flex: 1; display: flex; flex-direction: column; gap: .35rem; }
+.spotlight-people { display: flex; align-items: center; }
+.mini-person { padding: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: none; margin-left: -6px; background: none; transition: transform .15s; }
+.mini-person:first-child { margin-left: 0; }
+.mini-person:hover { transform: translateY(-3px) scale(1.1); background: none; z-index: 1; }
+
+/* Livelier cards and stats */
+.stat { transition: transform .15s, box-shadow .15s; }
+.stat:hover { transform: translateY(-2px); }
+.kcard:active { cursor: grabbing; transform: rotate(-2deg) scale(1.02); }
+.column.drag-over .empty-col { color: var(--primary); font-weight: 600; }
+.kcard { animation: pop-in .25s ease-out backwards; }
+@keyframes pop-in { from { transform: scale(.96); opacity: 0; } }
+
+/* Assistant extras */
+.suggestion .emoji { font-size: 1.1rem; }
+.steps { display: flex; flex-wrap: wrap; gap: .3rem; max-width: 80%; }
+.step { font-size: .72rem; background: #f3f4f6; border: 1px solid var(--border); color: var(--muted); padding: .15rem .5rem; border-radius: 999px; animation: pop-in .2s ease-out backwards; }
+.bubble.unknown { background: #fffbeb; border-color: #fde68a; }
+.thinking { animation: blink 1.2s infinite; }
