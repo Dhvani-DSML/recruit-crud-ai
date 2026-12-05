@@ -25,7 +25,7 @@ export function Toasts() {
 }
 
 // ---- Confetti: 80 coloured pieces that fall and are removed after the animation. ----
-const COLOURS = ['#6366f1', '#a855f7', '#ec4899', '#f59e0b', '#10b981', '#3b82f6']
+const COLOURS = ['#6f4e37', '#c8a27a', '#a0522d', '#e8d8c3', '#3b2a20', '#b8860b']
 
 export function confetti() {
   const layer = document.createElement('div')
@@ -47,7 +47,7 @@ export function confetti() {
 export function celebrateMove(name, stage) {
   if (stage === 'hired') {
     confetti()
-    toast(`🎉 ${name} is hired!`)
+    toast(`${name} is hired`)
   } else if (stage === 'rejected') {
     toast(`${name} moved to rejected`, 'info')
   } else {

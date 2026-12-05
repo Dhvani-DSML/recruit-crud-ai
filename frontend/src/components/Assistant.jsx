@@ -5,26 +5,26 @@ import { Typewriter, celebrateMove, toast } from '../fun'
 
 // Friendly labels for the tools the assistant can call.
 const STEP_LABELS = {
-  search_candidates: '🔍 Searched candidates',
-  get_candidate: '👤 Opened a candidate',
-  list_jobs: '💼 Looked at jobs',
-  search_policy: '📄 Searched policy documents',
-  propose_stage_change: '✋ Proposed a stage change',
-  propose_note: '✋ Proposed a note',
+  search_candidates: 'Searched candidates',
+  get_candidate: 'Opened a candidate',
+  list_jobs: 'Looked at jobs',
+  search_policy: 'Searched policy documents',
+  propose_stage_change: 'Proposed a stage change',
+  propose_note: 'Proposed a note',
 }
 
 function describeStep(step) {
   const args = Object.entries(step.arguments || {}).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(', ')
-  return `${STEP_LABELS[step.tool] || step.tool}${args ? ` (${args})` : ''}${step.ok ? '' : ' ⚠️'}`
+  return `${STEP_LABELS[step.tool] || step.tool}${args ? ` (${args})` : ''}${step.ok ? '' : ' (refused)'}`
 }
 
 const EXAMPLES = [
-  ['⚡', 'Who can join soon?'],
-  ['📊', 'How many candidates are in each stage for Backend Developer?'],
-  ['📄', 'What does the policy say about notice periods over 60 days?'],
-  ['🤷', 'What is the office dress code?'],
-  ['✋', 'Move Kavya Reddy to offer'],
-  ['🐍', 'Who knows Python and has 3+ years of experience?'],
+  ['Data', 'Who can join soon?'],
+  ['Data', 'How many candidates are in each stage for Backend Developer?'],
+  ['Policy', 'What does the policy say about notice periods over 60 days?'],
+  ['Policy', 'What is the office dress code?'],
+  ['Action', 'Move Kavya Reddy to offer'],
+  ['Data', 'Who knows Python and has 3+ years of experience?'],
 ]
 
 export default function Assistant({ can }) {
@@ -67,7 +67,7 @@ export default function Assistant({ can }) {
       })))
       if (verb === 'reject') toast('Rejected. Nothing was changed.', 'info')
       else if (updated.action_type === 'change_stage') celebrateMove(updated.summary.split(' from ')[0].replace('Move ', ''), updated.summary.split(' to ').pop())
-      else toast('Approved and saved ✅')
+      else toast('Approved and saved')
     } catch (err) {
       setError(err.message)
     }
@@ -77,7 +77,7 @@ export default function Assistant({ can }) {
     <section className="assistant-page">
       <div className="chat-panel">
         <div className="chat-header">
-          <span className="ai-mark"><Icon name="sparkles" /></span>
+          <span className="ai-mark"><Icon name="sparkles" size={18} /></span>
           <div>
             <h2>Recruiting assistant</h2>
             <p className="muted small">Answers from live candidate data and your policy documents, with sources. Changes need your approval.</p>
@@ -90,8 +90,8 @@ export default function Assistant({ can }) {
               <span className="ai-mark big"><Icon name="sparkles" size={28} /></span>
               <h3>What would you like to know?</h3>
               <div className="suggestions">
-                {EXAMPLES.map(([emoji, q]) => (
-                  <button key={q} className="suggestion" onClick={() => send(q)}><span className="emoji">{emoji}</span> {q}</button>
+                {EXAMPLES.map(([tag, q]) => (
+                  <button key={q} className="suggestion" onClick={() => send(q)}><span className="tag">{tag}</span> {q}</button>
                 ))}
               </div>
             </div>
@@ -102,7 +102,6 @@ export default function Assistant({ can }) {
                 <div className="steps">{m.steps.map((s, j) => <span key={j} className="step">{describeStep(s)}</span>)}</div>
               )}
               <div className={`bubble ${m.role === 'assistant' && m.content.startsWith("I don't know") ? 'unknown' : ''}`}>
-                {m.role === 'assistant' && m.content.startsWith("I don't know") && <span className="shrug">🤷 </span>}
                 {m.fresh ? <Typewriter text={m.content} /> : m.content}
               </div>
               {m.sources?.length > 0 && (

@@ -22,7 +22,7 @@ export default function CandidateDetail({ id, can, onClose }) {
     try {
       await api(`candidates/${id}/note/`, { method: 'POST', body: { text: note } })
       setNote('')
-      toast('Note added 📝')
+      toast('Note added')
       load()
     } catch (err) {
       setError(err.message)

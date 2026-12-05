@@ -21,7 +21,7 @@ export default function JobForm({ job, onClose, onSaved }) {
       const saved = await api(isNew ? 'jobs/' : `jobs/${job.id}/`, { method: isNew ? 'POST' : 'PUT', body: form })
       if (isNew) {
         confetti()
-        toast(`💼 "${saved.title}" is live! Candidates can now be added to it.`)
+        toast(`"${saved.title}" is now open`)
       } else {
         toast('Job updated')
       }

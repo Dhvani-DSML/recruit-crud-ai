@@ -63,7 +63,7 @@ export default function Candidates({ can, user, goTo, refreshKey }) {
     <section>
       <div className="page-header">
         <div>
-          <p className="eyebrow">{greeting()}, {user.username} 👋</p>
+          <p className="eyebrow">{greeting()}, {user.username}</p>
           <h1>Candidates</h1>
           <p className="muted">{total} people across {jobs.length} jobs</p>
         </div>
@@ -87,7 +87,7 @@ export default function Candidates({ can, user, goTo, refreshKey }) {
 
       {joinSoon.length > 0 && (
         <div className="spotlight">
-          <span className="spotlight-icon">⚡</span>
+          <span className="spotlight-icon"><Icon name="clock" size={20} /></span>
           <div className="spotlight-text">
             <b>{joinSoon.length} candidates can join within 2 weeks</b>
             <div className="spotlight-people">
@@ -132,7 +132,7 @@ export default function Candidates({ can, user, goTo, refreshKey }) {
 
       {editing && (
         <CandidateForm candidate={editing} jobs={jobs}
-          onClose={() => setEditing(null)} onSaved={() => { toast(editing.id ? 'Candidate updated' : 'Candidate added 🎉'); setEditing(null); load() }} />
+          onClose={() => setEditing(null)} onSaved={() => { toast(editing.id ? 'Candidate updated' : 'Candidate added'); setEditing(null); load() }} />
       )}
       {view === 'board' && can('change_stage') && <p className="muted small hint">Tip: drag a card to another column to move it. Moving someone to Hired is worth celebrating.</p>}
 

@@ -16,7 +16,7 @@ export default function ImportCsv({ onDone }) {
     try {
       const result = await api('import-csv/', { method: 'POST', formData })
       setReport(result)
-      toast(`🧹 Cleaned ${result.rows_read} rows: ${result.created} new, ${result.duplicates_merged} duplicates merged`)
+      toast(`Cleaned ${result.rows_read} rows: ${result.created} new, ${result.duplicates_merged} duplicates merged`)
       onDone()
     } catch (err) {
       setError(err.message)

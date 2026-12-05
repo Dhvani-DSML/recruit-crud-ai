@@ -30,16 +30,16 @@ export default function Login({ onLogin }) {
   return (
     <div className="login">
       <div className="login-hero">
-        <div className="brand light"><span className="logo">R</span> Recruit</div>
+        <div className="brand light"><span className="logo">r.</span> Recruit</div>
         <h1>Hiring, without the messy spreadsheet.</h1>
         <p>Track jobs and candidates through every stage, and ask an assistant that answers from live data,
           cites its sources, and never changes anything without your yes.</p>
-        <ul className="hero-points">
-          <li><span>🧹</span> Messy CSVs cleaned with clear rules</li>
-          <li><span>🗂️</span> Drag candidates across a hiring board</li>
-          <li><span>🤖</span> AI answers with sources, or says "I don't know"</li>
-          <li><span>✅</span> Every AI change waits for your approval</li>
-        </ul>
+        <ol className="hero-points">
+          <li><span>01</span> Messy CSVs cleaned with clear rules</li>
+          <li><span>02</span> Drag candidates across a hiring board</li>
+          <li><span>03</span> Answers with sources, or an honest "I don't know"</li>
+          <li><span>04</span> Every suggested change waits for your approval</li>
+        </ol>
       </div>
       <div className="login-form-wrap">
         <form onSubmit={submit} className="login-form">
