@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { Icon } from './ui'
 
 // Upload a messy CSV; the server cleans it and returns a report of what it did.
 export default function ImportCsv({ onDone }) {
@@ -22,20 +23,25 @@ export default function ImportCsv({ onDone }) {
 
   return (
     <>
-      <label className="button secondary">
-        Import CSV
+      <label className="button">
+        <Icon name="upload" /> Import CSV
         <input type="file" accept=".csv" hidden onChange={upload} />
       </label>
       {error && <span className="error">{error}</span>}
       {report && (
         <div className="overlay" onClick={() => setReport(null)}>
           <div className="card panel" onClick={(e) => e.stopPropagation()}>
-            <h2>Import report</h2>
-            <p>
-              Read <b>{report.rows_read}</b> rows · created <b>{report.created}</b> ·
-              updated <b>{report.updated}</b> · merged <b>{report.duplicates_merged}</b> duplicates ·
-              skipped <b>{report.skipped.length}</b>
-            </p>
+            <div className="drawer-header">
+              <h2>Import report</h2>
+              <button className="icon-button" onClick={() => setReport(null)}><Icon name="x" /></button>
+            </div>
+            <div className="report-grid">
+              {[['Rows read', report.rows_read], ['Created', report.created], ['Updated', report.updated],
+                ['Duplicates merged', report.duplicates_merged], ['Skipped', report.skipped.length],
+                ['Warnings', report.warnings.length]].map(([label, n]) => (
+                <div key={label} className="report-stat"><b>{n}</b><span className="muted small">{label}</span></div>
+              ))}
+            </div>
             {report.skipped.length > 0 && <>
               <h3>Skipped rows</h3>
               <ul>{report.skipped.map((s, i) => <li key={i}>Row {s.row}: {s.reason}</li>)}</ul>
@@ -46,7 +52,6 @@ export default function ImportCsv({ onDone }) {
                 <li key={i}>Row {w.row}, {w.field}: "{w.value}" ({w.message})</li>
               ))}</ul>
             </>}
-            <button onClick={() => setReport(null)}>Close</button>
           </div>
         </div>
       )}

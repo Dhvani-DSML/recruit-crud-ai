@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { Avatar, Icon, StageBadge, noticeLabel } from './ui'
 
 export default function CandidateDetail({ id, can, onClose }) {
   const [candidate, setCandidate] = useState(null)
@@ -30,13 +31,21 @@ export default function CandidateDetail({ id, can, onClose }) {
   return (
     <div className="overlay" onClick={onClose}>
       <div className="card panel" onClick={(e) => e.stopPropagation()}>
-        <h2>{candidate.name}</h2>
-        <p className="muted">{candidate.job_title || 'No job'} · <span className={`stage ${candidate.stage}`}>{candidate.stage}</span></p>
+        <div className="drawer-header">
+          <div className="row">
+            <Avatar name={candidate.name} size={48} />
+            <div>
+              <h2>{candidate.name}</h2>
+              <div className="row small"><span className="muted">{candidate.job_title || 'No job'}</span> <StageBadge stage={candidate.stage} /></div>
+            </div>
+          </div>
+          <button className="icon-button" onClick={onClose}><Icon name="x" /></button>
+        </div>
         <dl>
           <dt>Email</dt><dd>{candidate.email || '?'}</dd>
           <dt>Phone</dt><dd>{candidate.phone || '?'}</dd>
           <dt>Experience</dt><dd>{candidate.years_experience ?? '?'} years</dd>
-          <dt>Notice</dt><dd>{candidate.notice_period_days ?? '?'} days</dd>
+          <dt>Notice</dt><dd>{noticeLabel(candidate.notice_period_days)}</dd>
           <dt>Location</dt><dd>{candidate.location || '?'}</dd>
           <dt>Skills</dt><dd>{candidate.skills || '-'}</dd>
           <dt>Source</dt><dd>{candidate.source || '-'}</dd>
@@ -48,7 +57,7 @@ export default function CandidateDetail({ id, can, onClose }) {
         {can('add_note') && (
           <form onSubmit={addNote} className="row">
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note" required />
-            <button type="submit">Add</button>
+            <button type="submit" className="primary">Add</button>
           </form>
         )}
         {error && <p className="error">{error}</p>}
@@ -57,12 +66,13 @@ export default function CandidateDetail({ id, can, onClose }) {
         {history.length === 0 ? <p className="muted">No moves yet.</p> : (
           <ul className="history">
             {history.map((h, i) => (
-              <li key={i}>{h.from_stage} → {h.to_stage} by {h.changed_by} via {h.via}
-                <span className="muted small"> · {new Date(h.changed_at).toLocaleString()}</span></li>
+              <li key={i}>
+                <StageBadge stage={h.from_stage} /> → <StageBadge stage={h.to_stage} />
+                <div className="muted small">by {h.changed_by} via {h.via} · {new Date(h.changed_at).toLocaleString()}</div>
+              </li>
             ))}
           </ul>
         )}
-        <button className="secondary" onClick={onClose}>Close</button>
       </div>
     </div>
   )

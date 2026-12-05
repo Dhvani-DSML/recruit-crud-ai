@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { Icon } from './ui'
 
 const FIELDS = [
   ['name', 'Name', 'text'],
@@ -36,7 +37,10 @@ export default function CandidateForm({ candidate, jobs, onClose, onSaved }) {
   return (
     <div className="overlay" onClick={onClose}>
       <form className="card panel" onSubmit={submit} onClick={(e) => e.stopPropagation()}>
-        <h2>{isNew ? 'Add candidate' : `Edit ${candidate.name}`}</h2>
+        <div className="drawer-header">
+          <h2>{isNew ? 'Add candidate' : `Edit ${candidate.name}`}</h2>
+          <button type="button" className="icon-button" onClick={onClose}><Icon name="x" /></button>
+        </div>
         <label>Job
           <select value={form.job ?? ''} onChange={(e) => setForm({ ...form, job: e.target.value })}>
             <option value="">(none)</option>
@@ -51,8 +55,8 @@ export default function CandidateForm({ candidate, jobs, onClose, onSaved }) {
           </label>
         ))}
         {error && <p className="error">{error}</p>}
-        <div className="row">
-          <button type="submit">Save</button>
+        <div className="row drawer-footer">
+          <button type="submit" className="primary">Save</button>
           <button type="button" className="secondary" onClick={onClose}>Cancel</button>
         </div>
       </form>

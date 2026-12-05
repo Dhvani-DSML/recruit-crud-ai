@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { Icon, StageBadge } from './ui'
 
 const EMPTY = { title: '', department: '', location: '', status: 'open' }
 
@@ -33,8 +34,14 @@ export default function Jobs({ can }) {
 
   return (
     <section>
+      <div className="page-header">
+        <div>
+          <h1>Jobs</h1>
+          <p className="muted">{jobs.filter((j) => j.status === 'open').length} open roles</p>
+        </div>
+      </div>
       {can('manage_jobs') && (
-        <form className="toolbar" onSubmit={save}>
+        <form className="toolbar card-form" onSubmit={save}>
           <input placeholder="Job title" value={form.title} required
             onChange={(e) => setForm({ ...form, title: e.target.value })} />
           <input placeholder="Department" value={form.department}
@@ -45,30 +52,32 @@ export default function Jobs({ can }) {
             <option value="open">open</option>
             <option value="closed">closed</option>
           </select>
-          <button type="submit">{editingId ? 'Save job' : '+ Add job'}</button>
+          <button type="submit" className="primary">{editingId ? 'Save job' : <><Icon name="plus" /> Add job</>}</button>
           {editingId && <button type="button" className="secondary"
             onClick={() => { setEditingId(null); setForm(EMPTY) }}>Cancel</button>}
         </form>
       )}
       {error && <p className="error">{error}</p>}
+      <div className="table-wrap">
       <table>
         <thead><tr><th>Title</th><th>Department</th><th>Location</th><th>Status</th><th>Candidates</th><th></th></tr></thead>
         <tbody>
           {jobs.map((j) => (
             <tr key={j.id}>
-              <td>{j.title}</td><td>{j.department}</td><td>{j.location}</td>
-              <td><span className={`stage ${j.status}`}>{j.status}</span></td>
+              <td><b>{j.title}</b></td><td>{j.department || '-'}</td><td>{j.location || '-'}</td>
+              <td><StageBadge stage={j.status} /></td>
               <td>{j.candidate_count}</td>
               <td className="actions">
                 {can('manage_jobs') && <>
-                  <button className="link" onClick={() => { setEditingId(j.id); setForm(j) }}>Edit</button>
-                  <button className="link danger" onClick={() => remove(j)}>Delete</button>
+                  <button className="ghost" onClick={() => { setEditingId(j.id); setForm(j) }}>Edit</button>
+                  <button className="ghost danger" onClick={() => remove(j)}>Delete</button>
                 </>}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
     </section>
   )
 }
