@@ -34,9 +34,12 @@ class ApiPermissionTests(TestCase):
         self.assertEqual(client_for(self.manager).post("/api/candidates/", data).status_code, 403)
         self.assertEqual(client_for(self.recruiter).post("/api/candidates/", data).status_code, 201)
 
-    def test_only_recruiter_manages_jobs(self):
-        self.assertEqual(client_for(self.manager).post("/api/jobs/", {"title": "X"}).status_code, 403)
-        self.assertEqual(client_for(self.recruiter).post("/api/jobs/", {"title": "X"}).status_code, 201)
+    def test_only_recruiter_posts_jobs(self):
+        job = {"title": "ML Engineer", "location": "Pune", "description": "Build ranking models."}
+        self.assertEqual(client_for(self.manager).post("/api/jobs/", job).status_code, 403)
+        res = client_for(self.recruiter).post("/api/jobs/", job)
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.data["description"], "Build ranking models.")
 
     def test_stage_cannot_be_changed_by_plain_update(self):
         url = f"/api/candidates/{self.candidate.id}/"

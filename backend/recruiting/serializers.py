@@ -8,7 +8,7 @@ class JobSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Job
-        fields = ["id", "title", "department", "location", "status", "candidate_count", "created_at"]
+        fields = ["id", "title", "department", "location", "description", "status", "candidate_count", "created_at"]
 
 
 class StageChangeSerializer(serializers.ModelSerializer):

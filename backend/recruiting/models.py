@@ -8,6 +8,7 @@ class Job(models.Model):
     title = models.CharField(max_length=200)
     department = models.CharField(max_length=100, blank=True)
     location = models.CharField(max_length=100, blank=True)
+    description = models.TextField(blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="open")
     created_at = models.DateTimeField(auto_now_add=True)
 

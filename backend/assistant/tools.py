@@ -162,7 +162,8 @@ def list_jobs(user):
     )
     return {"jobs": [
         {
-            "id": j.id, "title": j.title, "status": j.status,
+            "id": j.id, "title": j.title, "status": j.status, "location": j.location,
+            "description": j.description,
             "candidates_by_stage": {s: getattr(j, f"n_{s}") for s in Candidate.STAGES},
             "source": f"Job #{j.id} {j.title} (database)",
         }
