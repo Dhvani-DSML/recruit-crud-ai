@@ -5,7 +5,7 @@ import Candidates from './components/Candidates'
 import Jobs from './components/Jobs'
 import JobForm from './components/JobForm'
 import Assistant from './components/Assistant'
-import { Avatar, Icon } from './components/ui'
+import { Avatar, Icon, Logo } from './components/ui'
 import { Toasts, toast } from './fun'
 
 const PAGES = [
@@ -34,7 +34,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand"><span className="logo">r.</span> Recruit</div>
+        <div className="brand"><Logo /> Recruit</div>
         <NavPills page={page} onChange={setPage} />
         <div className="topbar-right">
           {can('manage_jobs') && (

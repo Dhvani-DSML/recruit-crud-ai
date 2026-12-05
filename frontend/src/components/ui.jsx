@@ -49,3 +49,8 @@ export function noticeLabel(days) {
   if (days === null || days === undefined) return 'Notice unknown'
   return days === 0 ? 'Immediate' : `${days}d notice`
 }
+
+// Brand mark: the "r" tilts gently and the dot hops now and then.
+export function Logo() {
+  return <span className="logo" aria-hidden="true">r<i className="logo-dot">.</i></span>
+}

@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, setToken } from '../api'
-import { Avatar, Icon } from './ui'
+import { Avatar, Icon, Logo, StageBadge } from './ui'
 import { toast } from '../fun'
 
 const DEMO_USERS = [
@@ -8,6 +8,34 @@ const DEMO_USERS = [
   ['manager', 'Move stages, add notes'],
   ['viewer', 'Read only'],
 ]
+
+// Little made-up moments that cycle on the login panel, so it feels alive.
+const MOMENTS = [
+  ['Ananya Shetty', 'interview', 'Moved to interview'],
+  ['Dhruv Ghosh', 'hired', 'Accepted the offer'],
+  ['Aditi Patel', 'screening', 'Can join in 10 days'],
+  ['Kritika Hegde', 'offer', 'Offer sent this morning'],
+  ['Farhan Qureshi', 'applied', 'New application'],
+]
+
+function LiveMoments() {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setI((n) => (n + 1) % MOMENTS.length), 2800)
+    return () => clearInterval(id)
+  }, [])
+  const [name, stage, text] = MOMENTS[i]
+  return (
+    <div className="moments" aria-hidden="true">
+      <div className="moment" key={i}>
+        <Avatar name={name} size={36} />
+        <div className="moment-text"><b>{name}</b><span>{text}</span></div>
+        <StageBadge stage={stage} />
+      </div>
+      <div className="moment-ghost" />
+    </div>
+  )
+}
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('recruiter')
@@ -30,7 +58,7 @@ export default function Login({ onLogin }) {
   return (
     <div className="login">
       <div className="login-hero">
-        <div className="brand light"><span className="logo">r.</span> Recruit</div>
+        <div className="brand light"><Logo /> Recruit</div>
         <h1>Good hires start with good conversations.</h1>
         <p>Keep your roles, candidates and notes in one calm place, so you spend less time chasing
           spreadsheets and more time talking to people.</p>
@@ -40,6 +68,8 @@ export default function Login({ onLogin }) {
           <li><span>03</span> Ask a question, get an answer you can check</li>
           <li><span>04</span> Nothing changes until you say so</li>
         </ol>
+        <LiveMoments />
+        <span className="blob blob-a" /><span className="blob blob-b" /><span className="blob blob-c" />
       </div>
       <div className="login-form-wrap">
         <form onSubmit={submit} className="login-form">
