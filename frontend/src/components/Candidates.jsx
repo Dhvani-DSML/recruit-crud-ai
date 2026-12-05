@@ -25,7 +25,7 @@ export default function Candidates({ can }) {
     }
   }
 
-  useEffect(() => { load() }, [filters]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load() }, [filters])
 
   async function move(candidate, stage) {
     setError('')

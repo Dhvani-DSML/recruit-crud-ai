@@ -13,7 +13,7 @@ export default function CandidateDetail({ id, can, onClose }) {
     setHistory(h)
   }
 
-  useEffect(() => { load() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load() }, [id])
 
   async function addNote(e) {
     e.preventDefault()
