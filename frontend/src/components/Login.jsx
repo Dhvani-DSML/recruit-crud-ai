@@ -31,20 +31,20 @@ export default function Login({ onLogin }) {
     <div className="login">
       <div className="login-hero">
         <div className="brand light"><span className="logo">r.</span> Recruit</div>
-        <h1>Hiring, without the messy spreadsheet.</h1>
-        <p>Track jobs and candidates through every stage, and ask an assistant that answers from live data,
-          cites its sources, and never changes anything without your yes.</p>
+        <h1>Good hires start with good conversations.</h1>
+        <p>Keep your roles, candidates and notes in one calm place, so you spend less time chasing
+          spreadsheets and more time talking to people.</p>
         <ol className="hero-points">
-          <li><span>01</span> Messy CSVs cleaned with clear rules</li>
-          <li><span>02</span> Drag candidates across a hiring board</li>
-          <li><span>03</span> Answers with sources, or an honest "I don't know"</li>
-          <li><span>04</span> Every suggested change waits for your approval</li>
+          <li><span>01</span> See who is where, at a glance</li>
+          <li><span>02</span> Bring your messy spreadsheet, it gets tidied up</li>
+          <li><span>03</span> Ask a question, get an answer you can check</li>
+          <li><span>04</span> Nothing changes until you say so</li>
         </ol>
       </div>
       <div className="login-form-wrap">
         <form onSubmit={submit} className="login-form">
           <h2>Welcome back</h2>
-          <p className="muted">Log in to continue</p>
+          <p className="muted">Good to see you. Pick up where you left off.</p>
           <label>Username<input value={username} onChange={(e) => setUsername(e.target.value)} /></label>
           <label>Password
             <div className="password-field">
