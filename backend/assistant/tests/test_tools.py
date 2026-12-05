@@ -42,6 +42,10 @@ class ToolTests(TestCase):
         results = search_documents("how long is an offer valid")
         self.assertEqual(results[0]["source"], "Hiring Policy > Offers")
 
+    def test_broad_question_about_the_whole_policy(self):
+        sources = [r["source"] for r in search_documents("What is the hiring policy?")]
+        self.assertEqual(sorted(sources), ["Hiring Policy > Offers", "Hiring Policy > Referrals"])
+
     def test_policy_search_returns_nothing_for_unrelated_question(self):
         self.assertEqual(search_documents("office dress code"), [])
 

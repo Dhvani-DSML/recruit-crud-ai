@@ -39,14 +39,16 @@ def split_sections(document):
         yield heading, block
 
 
-def search_documents(query, limit=3):
+def search_documents(query, limit=6):
     query_words = set(words(query))
     if not query_words:
         return []
     results = []
     for doc in PolicyDocument.objects.all():
         for heading, text in split_sections(doc):
-            section_words = words(heading + " " + text)
+            # The document title counts too, so broad questions like
+            # "what is the hiring policy?" match every section of "Hiring Policy".
+            section_words = words(f"{doc.title} {heading} {text}")
             matched = query_words & set(section_words)
             # Need at least 2 matching words (or 1 for a one-word query) to count as relevant.
             if len(matched) < min(2, len(query_words)):

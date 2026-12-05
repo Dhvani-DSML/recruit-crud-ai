@@ -174,7 +174,7 @@ model asks for, sends back the results, and repeats (max 6 rounds) until it answ
 
 **Document search (simple RAG).** Uploaded `.txt`/`.md` documents are split into sections at
 headings. A question is matched to sections by shared keywords (ignoring words like "the", "what"),
-and the best three sections go to the model. I chose keyword search over embeddings because a
+and the best sections (up to six) go to the model. The document title counts as part of every section, so a broad question like "what is the hiring policy?" finds the whole policy. I chose keyword search over embeddings because a
 one-page policy doesn't need more, and every result can be explained. Embeddings would be the
 next step for many or long documents.
 
