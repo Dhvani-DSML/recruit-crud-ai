@@ -5,6 +5,7 @@ import Candidates from './components/Candidates'
 import Jobs from './components/Jobs'
 import Assistant from './components/Assistant'
 import { Avatar, Icon } from './components/ui'
+import { Toasts, toast } from './fun'
 
 const PAGES = [
   { name: 'Candidates', icon: 'users' },
@@ -22,6 +23,7 @@ export default function App() {
   }, [])
 
   function logout() {
+    toast('Logged out. See you soon 👋', 'info')
     setToken(null)
     setUser(null)
   }
@@ -52,10 +54,11 @@ export default function App() {
         </div>
       </aside>
       <main className="content">
-        {page === 'Candidates' && <Candidates can={can} />}
+        {page === 'Candidates' && <Candidates can={can} user={user} goTo={setPage} />}
         {page === 'Jobs' && <Jobs can={can} />}
         {page === 'Assistant' && <Assistant can={can} />}
       </main>
+      <Toasts />
     </div>
   )
 }

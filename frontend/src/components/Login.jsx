@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, setToken } from '../api'
 import { Avatar } from './ui'
+import { toast } from '../fun'
 
 const DEMO_USERS = [
   ['recruiter', 'Full access'],
@@ -19,6 +20,7 @@ export default function Login({ onLogin }) {
       const data = await api('login/', { method: 'POST', body: { username, password } })
       setToken(data.token)
       onLogin(data)
+      toast(`Welcome, ${data.username}! You're logged in as ${data.role.replace('_', ' ')}.`)
     } catch (err) {
       setError(err.message)
     }
@@ -31,6 +33,12 @@ export default function Login({ onLogin }) {
         <h1>Hiring, without the messy spreadsheet.</h1>
         <p>Track jobs and candidates through every stage, and ask an assistant that answers from live data,
           cites its sources, and never changes anything without your yes.</p>
+        <ul className="hero-points">
+          <li><span>🧹</span> Messy CSVs cleaned with clear rules</li>
+          <li><span>🗂️</span> Drag candidates across a hiring board</li>
+          <li><span>🤖</span> AI answers with sources, or says "I don't know"</li>
+          <li><span>✅</span> Every AI change waits for your approval</li>
+        </ul>
       </div>
       <div className="login-form-wrap">
         <form onSubmit={submit} className="login-form">
@@ -40,6 +48,7 @@ export default function Login({ onLogin }) {
           <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
           {error && <p className="error">{error}</p>}
           <button type="submit" className="primary wide">Log in</button>
+          <p className="muted small hint">Tip: each role sees different buttons, and the server enforces it too.</p>
           <div className="demo-users">
             <span className="muted small">Demo accounts (password = username + "123")</span>
             {DEMO_USERS.map(([name, desc]) => (

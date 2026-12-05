@@ -4,8 +4,9 @@ import CandidateForm from './CandidateForm'
 import CandidateDetail from './CandidateDetail'
 import ImportCsv from './ImportCsv'
 import { Avatar, Icon, StageBadge, noticeLabel } from './ui'
+import { CountUp, celebrateMove, greeting, toast } from '../fun'
 
-export default function Candidates({ can }) {
+export default function Candidates({ can, user, goTo }) {
   const [candidates, setCandidates] = useState([])
   const [jobs, setJobs] = useState([])
   const [pipeline, setPipeline] = useState([])
@@ -34,6 +35,7 @@ export default function Candidates({ can }) {
     setError('')
     try {
       await api(`candidates/${candidate.id}/move/`, { method: 'POST', body: { stage } })
+      celebrateMove(candidate.name, stage)
       load()
     } catch (err) {
       setError(err.message)
@@ -44,6 +46,7 @@ export default function Candidates({ can }) {
     if (!window.confirm(`Delete ${candidate.name}?`)) return
     try {
       await api(`candidates/${candidate.id}/`, { method: 'DELETE' })
+      toast(`${candidate.name} deleted`, 'info')
       load()
     } catch (err) {
       setError(err.message)
@@ -52,11 +55,15 @@ export default function Candidates({ can }) {
 
   const setFilter = (key) => (e) => setFilters({ ...filters, [key]: e.target.value })
   const total = pipeline.reduce((sum, p) => sum + p.count, 0)
+  // Candidates still in the running who can start within two weeks.
+  const joinSoon = candidates.filter((c) => c.notice_period_days !== null && c.notice_period_days <= 15
+    && !['hired', 'rejected'].includes(c.stage))
 
   return (
     <section>
       <div className="page-header">
         <div>
+          <p className="eyebrow">{greeting()}, {user.username} 👋</p>
           <h1>Candidates</h1>
           <p className="muted">{total} people across {jobs.length} jobs</p>
         </div>
@@ -72,11 +79,29 @@ export default function Candidates({ can }) {
         {pipeline.map((p) => (
           <button key={p.stage} className={`stat stage-${p.stage} ${filters.stage === p.stage ? 'active' : ''}`}
             onClick={() => setFilters({ ...filters, stage: filters.stage === p.stage ? '' : p.stage })}>
-            <span className="stat-count">{p.count}</span>
+            <span className="stat-count"><CountUp value={p.count} /></span>
             <span className="stat-label">{p.stage}</span>
           </button>
         ))}
       </div>
+
+      {joinSoon.length > 0 && (
+        <div className="spotlight">
+          <span className="spotlight-icon">⚡</span>
+          <div className="spotlight-text">
+            <b>{joinSoon.length} candidates can join within 2 weeks</b>
+            <div className="spotlight-people">
+              {joinSoon.slice(0, 8).map((c) => (
+                <button key={c.id} className="mini-person" title={`${c.name}: ${noticeLabel(c.notice_period_days)}`} onClick={() => setSelected(c.id)}>
+                  <Avatar name={c.name} size={26} />
+                </button>
+              ))}
+              {joinSoon.length > 8 && <span className="muted small">+{joinSoon.length - 8} more</span>}
+            </div>
+          </div>
+          <button onClick={() => goTo('Assistant')}><Icon name="sparkles" size={16} /> Ask the assistant</button>
+        </div>
+      )}
 
       <div className="toolbar">
         <div className="search">
@@ -107,8 +132,10 @@ export default function Candidates({ can }) {
 
       {editing && (
         <CandidateForm candidate={editing} jobs={jobs}
-          onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load() }} />
+          onClose={() => setEditing(null)} onSaved={() => { toast(editing.id ? 'Candidate updated' : 'Candidate added 🎉'); setEditing(null); load() }} />
       )}
+      {view === 'board' && can('change_stage') && <p className="muted small hint">Tip: drag a card to another column to move it. Moving someone to Hired is worth celebrating.</p>}
+
       {selected && (
         <CandidateDetail id={selected} can={can} onClose={() => { setSelected(null); load() }} />
       )}
@@ -157,7 +184,7 @@ function Board({ candidates, can, onMove, onOpen }) {
                 </div>
               </div>
             ))}
-            {inStage.length === 0 && <div className="empty-col">No one here</div>}
+            {inStage.length === 0 && <div className="empty-col">{canMove ? 'Drop a candidate here' : 'No one here yet'}</div>}
           </div>
         )
       })}
