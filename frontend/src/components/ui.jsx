@@ -29,7 +29,7 @@ export function Icon({ name, size = 18 }) {
 }
 
 // Same name always gets the same colour.
-const AVATAR_COLOURS = ['#6f4e37', '#8a5a1c', '#4f6b3a', '#a0522d', '#5b4a7a', '#3b2a20', '#7d6b4f', '#9a3b30']
+const AVATAR_COLOURS = ['#8a5a3b', '#c98a4b', '#5f8a68', '#4a7196', '#c0673a', '#7a6a5d', '#a7714f', '#6d8f9e']
 
 export function Avatar({ name, size = 32 }) {
   const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()

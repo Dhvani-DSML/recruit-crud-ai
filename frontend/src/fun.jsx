@@ -25,7 +25,7 @@ export function Toasts() {
 }
 
 // ---- Confetti: 80 coloured pieces that fall and are removed after the animation. ----
-const COLOURS = ['#6f4e37', '#c8a27a', '#a0522d', '#e8d8c3', '#3b2a20', '#b8860b']
+const COLOURS = ['#8a5a3b', '#e9cfae', '#c98a4b', '#5f8a68', '#4a7196', '#f2b880']
 
 export function confetti() {
   const layer = document.createElement('div')
