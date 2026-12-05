@@ -14,7 +14,9 @@ working product that fixes that:
 Stack: **Django + Django REST Framework + SQLite** for the API, **React (Vite)** for the UI,
 and any OpenAI-compatible LLM API (**Groq** by default, or **OpenAI**) for the assistant.
 
-![Candidates screen](docs/candidates.png)
+![Candidates board](docs/candidates.png)
+
+![Assistant](docs/assistant.png)
 
 ---
 
@@ -67,7 +69,7 @@ cd backend
 python manage.py test
 ```
 
-45 tests cover the cleaning rules, the importer, API permissions per role, the assistant's
+47 tests cover the cleaning rules, the importer, API permissions per role, the assistant's
 tools, the chat loop and the approve/reject flow. The LLM is replaced by a scripted fake in tests,
 so they need no API key and always give the same result. GitHub Actions runs them on every push.
 
@@ -80,6 +82,8 @@ so they need no API key and always give the same result. GitHub Actions runs the
 | `LLM_MODEL`    | optional model override                    | `openai/gpt-oss-120b` on Groq, `gpt-4.1-mini` on OpenAI |
 
 Without a key, everything except the chat works, and the chat shows a clear "No LLM_API_KEY set" message.
+If the provider rate-limits a request (common on Groq's free tier), the server waits as asked and retries once,
+then shows a short "please wait a minute" message instead of the raw provider error.
 
 ---
 
@@ -210,6 +214,8 @@ The React app hides buttons a role can't use, but that is only for convenience; 
 - **SQLite**: zero setup for a reviewer. Swapping to Postgres is a settings change.
 - **Token auth + Django groups as roles**: the simplest real auth that a React app can use.
   A role is just the name of the group a user is in.
+- **Board and table views**: the board shows the pipeline at a glance and lets hiring managers drag
+  candidates between stages (same `/move/` endpoint, same permission check).
 - **Stage changes have their own endpoint** (`POST /candidates/{id}/move/`) instead of a normal
   edit, so hiring managers can move stages without being able to edit everything, and every move is logged.
 - **Plain `requests` instead of an SDK for the LLM**: Groq and OpenAI share the same chat
