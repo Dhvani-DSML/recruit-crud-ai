@@ -42,6 +42,7 @@ class ChatTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertIn("Kavya", res.data["reply"])
         self.assertEqual(res.data["sources"], [f"Candidate #{self.kavya.id} Kavya (database)"])
+        self.assertEqual(res.data["steps"], [{"tool": "search_candidates", "arguments": {"max_notice_days": 15}, "ok": True}])
 
         # The tool result was sent back to the model on the second call.
         second_call_messages = fake_llm.call_args_list[1].args[0]

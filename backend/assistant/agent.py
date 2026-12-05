@@ -38,11 +38,11 @@ Rules:
 def run_chat(user, history):
     """
     history: list of {"role": "user"|"assistant", "content": str} from the browser.
-    Returns {"reply", "sources", "proposals"}.
+    Returns {"reply", "sources", "proposals", "steps"}. "steps" lists the tools used, so the UI can show its work.
     """
     system = SYSTEM_PROMPT.format(today=date.today(), username=user.username, role=get_role(user))
     messages = [{"role": "system", "content": system}] + history
-    sources, proposal_ids = [], []
+    sources, proposal_ids, steps = [], [], []
 
     for _ in range(MAX_STEPS):
         reply = llm.chat_completion(messages, TOOL_DEFINITIONS)
@@ -52,6 +52,7 @@ def run_chat(user, history):
                 "reply": reply.get("content") or "",
                 "sources": list(dict.fromkeys(sources)),  # de-duplicate, keep order
                 "proposals": proposal_ids,
+                "steps": steps,
             }
 
         # Echo the model's tool request back, then add one result per call.
@@ -63,13 +64,14 @@ def run_chat(user, history):
             except json.JSONDecodeError:
                 arguments = {}
             result = run_tool(user, name, arguments)
+            steps.append({"tool": name, "arguments": arguments, "ok": "error" not in result})
             sources.extend(collect_sources(result))
             if "proposal_id" in result:
                 proposal_ids.append(result["proposal_id"])
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, default=str)})
 
     return {"reply": "I don't know - I couldn't finish answering that. Please try a simpler question.",
-            "sources": [], "proposals": proposal_ids}
+            "sources": [], "proposals": proposal_ids, "steps": steps}
 
 
 def proposals_data(ids):
