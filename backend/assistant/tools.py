@@ -198,12 +198,12 @@ def propose_stage_change(user, candidate_id, new_stage):
     if new_stage not in Candidate.STAGES:
         return {"error": f"Unknown stage '{new_stage}'."}
     return _propose(user, "change_stage", candidate_id, {"stage": new_stage},
-                    lambda c: f"Move {c.name} from {c.stage} to {new_stage}")
+                    lambda c: f"Move {c.name} (#{c.id}{', ' + c.job.title if c.job else ''}) from {c.stage} to {new_stage}")
 
 
 def propose_note(user, candidate_id, text):
     return _propose(user, "add_note", candidate_id, {"text": text},
-                    lambda c: f"Add note to {c.name}: \"{text}\"")
+                    lambda c: f"Add note to {c.name} (#{c.id}): \"{text}\"")
 
 
 TOOL_FUNCTIONS = {

@@ -57,6 +57,14 @@ class ToolTests(TestCase):
         self.assertEqual(self.priya.stage, "applied")
         self.assertEqual(ProposedAction.objects.get().status, "pending")
 
+    def test_same_name_candidates_are_told_apart_by_id(self):
+        twin = Candidate.objects.create(name="Priya", notice_period_days=60)
+        found = run_tool(self.viewer, "search_candidates", {"name": "Priya"})["candidates"]
+        self.assertEqual({c["id"] for c in found}, {self.priya.id, twin.id})
+        result = run_tool(self.recruiter, "propose_stage_change", {"candidate_id": twin.id, "new_stage": "offer"})
+        self.assertIn(f"#{twin.id}", result["summary"])
+        self.assertEqual(ProposedAction.objects.get().candidate, twin)
+
     def test_viewer_cannot_even_propose(self):
         result = run_tool(self.viewer, "propose_stage_change",
                           {"candidate_id": self.priya.id, "new_stage": "hired"})

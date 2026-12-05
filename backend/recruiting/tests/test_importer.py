@@ -51,3 +51,13 @@ class ImporterTests(TestCase):
         report = import_candidates_csv("Name,Email\n,someone@gmail.com\n")
         self.assertEqual(report["skipped"][0]["reason"], "no name")
         self.assertEqual(Candidate.objects.count(), 0)
+
+    def test_same_name_different_people_are_kept_apart(self):
+        text = ("Name,Email,Phone\n"
+                "Rahul Sharma,rahul.a@gmail.com,9876500001\n"
+                "Rahul Sharma,rahul.b@gmail.com,9876500002\n"
+                "Amit Roy,,9876500003\n"
+                "Amit Roy,,9876500004\n")
+        report = import_candidates_csv(text)
+        self.assertEqual(report["created"], 4)
+        self.assertEqual(report["duplicates_merged"], 0)

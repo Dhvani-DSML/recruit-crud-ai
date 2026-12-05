@@ -66,7 +66,7 @@ class ChatTests(TestCase):
             answer("I've proposed moving Kavya to interview. Please approve it below."),
         ]
         res = self.ask(self.recruiter, "Move Kavya to interview")
-        self.assertEqual(res.data["proposals"][0]["summary"], "Move Kavya from applied to interview")
+        self.assertEqual(res.data["proposals"][0]["summary"], f"Move Kavya (#{self.kavya.id}) from applied to interview")
         self.kavya.refresh_from_db()
         self.assertEqual(self.kavya.stage, "applied")
 
