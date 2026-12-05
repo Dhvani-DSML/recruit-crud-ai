@@ -12,9 +12,10 @@ class ImporterTests(TestCase):
     def test_sample_file_imports_cleanly(self):
         report = import_candidates_csv(SAMPLE.read_text(encoding="utf-8"))
 
-        self.assertEqual(report["rows_read"], 22)
-        self.assertEqual(report["duplicates_merged"], 2)
-        self.assertEqual(report["created"], 18)
+        self.assertEqual(report["rows_read"], 72)
+        self.assertEqual(report["duplicates_merged"], 5)
+        self.assertEqual(report["created"], 63)
+        self.assertEqual(len(report["skipped"]), 4)
         reasons = [s["reason"] for s in report["skipped"]]
         self.assertIn("empty row", reasons)
         self.assertTrue(any("test data" in r for r in reasons))
@@ -42,7 +43,7 @@ class ImporterTests(TestCase):
         report = import_candidates_csv(text)
 
         self.assertEqual(report["created"], 0)
-        self.assertEqual(report["updated"], 18)
+        self.assertEqual(report["updated"], 63)
         priya.refresh_from_db()
         self.assertEqual(priya.stage, "offer")
 

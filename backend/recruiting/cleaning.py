@@ -91,7 +91,7 @@ STAGE_ALIASES = {
     "interview": "interview", "interviewing": "interview",
     "offer": "offer", "offer extended": "offer", "offered": "offer",
     "hired": "hired", "joined": "hired",
-    "rejected": "rejected", "declined": "rejected",
+    "rejected": "rejected", "declined": "rejected", "withdrawn": "rejected",
 }
 
 
@@ -106,7 +106,7 @@ def clean_stage(value):
 
 
 # Rule 8: experience: take the first number ("3 yrs", "3+", "6 years"),
-# or a number word ("two"). Anything else is unknown.
+# or a number word ("two"). "Fresher" means 0 years. Anything else is unknown.
 NUMBER_WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
                 "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
@@ -115,6 +115,8 @@ def clean_years(value):
     text = collapse_spaces(value).lower()
     if not text:
         return ""
+    if "fresher" in text:
+        return 0.0
     match = re.search(r"\d+(\.\d+)?", text)
     if match:
         return float(match.group())

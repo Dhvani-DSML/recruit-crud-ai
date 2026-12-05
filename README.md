@@ -131,7 +131,7 @@ sample_data/
 
 [`sample_data/candidates_messy.csv`](sample_data/candidates_messy.csv) looks like a real
 recruiter spreadsheet: odd headers, extra spaces, mixed case, duplicate people, five date formats,
-"2 months" next to "60" next to "Immediate joiner", a blank row and a test row.
+"2 months" next to "60" next to "Immediate joiner", blank rows and test rows.
 
 Each rule is a small function in [`backend/recruiting/cleaning.py`](backend/recruiting/cleaning.py)
 with its own test. Rules never guess silently: if a value can't be understood it is left empty
@@ -145,8 +145,8 @@ and listed as a warning in the import report.
 | 4 | Email | Trim, lowercase; must look like `x@y.tld` or it is dropped with a warning | `Priya.Sharma@Gmail.com` → `priya.sharma@gmail.com`; `sneha.k@gmail` → empty |
 | 5 | Phone | Digits only, drop `+91` / leading `0`, must be 10 digits, placeholders like `0000000000` rejected | `+91 98765 43210` → `9876543210` |
 | 6 | Job title | Expand abbreviations (sr, dev, eng), Title Case, keep acronyms. Same title = same job | `backend dev` → `Backend Developer`, `devops eng` → `DevOps Engineer` |
-| 7 | Stage | Map spellings to pipeline stages. Unknown values go to `applied` and the original is saved in notes | `phone screen` → `screening`, `on hold` → `applied` + note |
-| 8 | Experience | First number, or a number word | `3 yrs` → 3, `3+` → 3, `two` → 2 |
+| 7 | Stage | Map spellings to pipeline stages. Unknown values go to `applied` and the original is saved in notes | `phone screen` → `screening`, `withdrawn` → `rejected`, `on hold` → `applied` + note |
+| 8 | Experience | First number, or a number word; "fresher" = 0 | `3 yrs` → 3, `3+` → 3, `two` → 2, `Fresher` → 0 |
 | 9 | Notice period | Converted to days: immediate = 0, weeks × 7, months × 30, bare number = days | `2 months` → 60, `serving notice - 20 days` → 20, `N/A` → unknown |
 | 10 | Skills | Split on `,` or `;`, trim, remove case-insensitive duplicates | `python;django; Python` → `python, django` |
 | 11 | Location | Title Case and one name per city | `bengaluru` → `Bangalore` |
@@ -157,8 +157,9 @@ and listed as a warning in the import report.
 Re-importing is safe: existing candidates are updated with new non-empty values, but their
 **stage is never changed by an import**, because stage moves happen in the app where they are logged.
 
-Result for the sample file: 22 rows read, 18 candidates created, 2 duplicates merged,
-2 rows skipped (blank, test data), 3 warnings (bad email, 9-digit phone, unknown stage).
+Result for the sample file: 72 rows read, 63 candidates created across 8 jobs, 5 duplicates merged,
+4 rows skipped (2 blank, 2 test data), and a handful of warnings (broken emails, a 9-digit phone,
+"on hold" stages) that are listed in the import report rather than guessed.
 
 ---
 

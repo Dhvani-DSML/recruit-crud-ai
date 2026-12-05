@@ -36,12 +36,14 @@ class CleaningRuleTests(SimpleTestCase):
         self.assertEqual(cleaning.clean_stage("phone screen"), ("screening", True))
         self.assertEqual(cleaning.clean_stage("OFFER"), ("offer", True))
         self.assertEqual(cleaning.clean_stage("Rejected "), ("rejected", True))
+        self.assertEqual(cleaning.clean_stage("withdrawn"), ("rejected", True))
         self.assertEqual(cleaning.clean_stage("on hold"), ("applied", False))
 
     def test_years(self):
         self.assertEqual(cleaning.clean_years("3 yrs"), 3.0)
         self.assertEqual(cleaning.clean_years("3+"), 3.0)
         self.assertEqual(cleaning.clean_years("two"), 2.0)
+        self.assertEqual(cleaning.clean_years("Fresher"), 0.0)
         self.assertEqual(cleaning.clean_years(""), "")
         self.assertIsNone(cleaning.clean_years("lots"))
 
