@@ -273,3 +273,9 @@ The React app hides buttons a role can't use, but that is only for convenience; 
 | GET/POST | `/api/assistant/documents/` | read: all, upload: recruiter |
 | GET | `/api/assistant/actions/` | own pending proposals |
 | POST | `/api/assistant/actions/{id}/approve/` / `reject/` | the proposal's owner, role re-checked |
+
+## Licence
+
+Copyright (c) 2026 Dhvani-DSML. All rights reserved. The code is public only so it can be
+reviewed for this application; it may not be copied, modified or reused without written
+permission. See [LICENSE](LICENSE).
